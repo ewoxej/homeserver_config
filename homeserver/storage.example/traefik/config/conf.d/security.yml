@@ -1,0 +1,14 @@
+http:
+  middlewares:
+    secured:
+        chain:
+          middlewares:
+            - limit
+            - ratelimit
+    limit:
+      buffering:
+          maxRequestBodyBytes: 5000000
+    ratelimit:
+      ratelimit:
+        average: 50
+        burst: 200

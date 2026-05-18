@@ -1,0 +1,56 @@
+http:
+  routers:
+    nextcloud-http:
+      rule: "Host(`nextcloud.example.com`)"
+      entryPoints:
+        - web
+      middlewares:
+        - nextcloud-redirect
+      service: nextcloud
+
+    nextcloud:
+      rule: "Host(`nextcloud.example.com`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: myresolver
+      middlewares:
+        - nextcloud-headers
+        - nextcloud-security
+        - nextcloud-caldav
+        - secured@file
+      service: nextcloud
+
+  middlewares:
+    nextcloud-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    nextcloud-headers:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
+          X-Forwarded-Port: "443"
+          # X-Forwarded-For: ""
+          X-Forwarded-Host: "nextcloud.example.com"
+
+    nextcloud-security:
+      headers:
+        stsSeconds: 15552000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+
+    nextcloud-caldav:
+      redirectRegex:
+        regex: "^https://(.*)/.well-known/(card|cal)dav"
+        replacement: "https://${1}/remote.php/dav/"
+        permanent: true
+
+  services:
+    nextcloud:
+      loadBalancer:
+        servers:
+          - url: "http://nextcloud:80"
+        passHostHeader: true

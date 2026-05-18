@@ -1,0 +1,29 @@
+services:
+  nginx:
+    image: nginxinc/nginx-unprivileged:alpine
+    user: "101:101"
+    container_name: homepage
+    volumes:
+      - ${NGINX_SITE_PATH}:/usr/share/nginx/html:ro
+      - ${NGINX_CONFIG_PATH}:/etc/nginx/conf.d:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.homepage.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.homepage.entrypoints=websecure"
+      - "traefik.http.routers.homepage.tls=true"
+      - "traefik.http.routers.homepage.tls.certresolver=myresolver"
+      - "traefik.http.services.homepage.loadbalancer.server.port=8080"
+    restart: unless-stopped
+    networks:
+      - homepage-net
+    security_opt:
+      - apparmor:docker-default
+      - label:type:container_t
+    read_only: true
+    cap_drop:
+      - ALL 
+
+    tmpfs:
+      - /tmp:rw,size=50m
+      - /var/cache/nginx:rw,size=50m
+      - /run

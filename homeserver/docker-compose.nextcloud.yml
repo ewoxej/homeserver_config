@@ -1,0 +1,91 @@
+services:
+  db:
+    image: mariadb:11.0
+    container_name: nc-db
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${NEXTCLOUD_MYSQL_ROOT_PASSWORD}
+      - MYSQL_USER=${NEXTCLOUD_MYSQL_USER}
+      - MYSQL_PASSWORD=${NEXTCLOUD_MYSQL_PASSWORD}
+      - MYSQL_DATABASE=nextcloud
+    volumes:
+      - ${NEXTCLOUD_DATA_PATH}/database:/var/lib/mysql:rw
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - nextcloud-net
+    mem_limit: 1.2g
+    cpus: 1
+
+  nextcloud:
+    image: nextcloud-custom
+    container_name: nc-app
+    restart: unless-stopped
+    mem_limit: 2.5g
+    cpus: 1.5
+    environment:
+      #Database
+      - MYSQL_USER=${NEXTCLOUD_MYSQL_USER}
+      - MYSQL_PASSWORD=${NEXTCLOUD_MYSQL_PASSWORD}
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_HOST=db
+      #Redis
+      - REDIS_HOST=redis
+      - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_PORT=6379
+      #Server setup
+      - OVERWRITEPROTOCOL=https
+      - OVERWRITEHOST=${NEXTCLOUD_URL}
+      - OVERWRITECLIURL=https://${NEXTCLOUD_URL}
+      - OVERWRITEWEBROOT=
+      - OVERWRITE_X_FORWARDED_FOR=true
+      - APACHE_DISABLE_REWRITE_IP=1
+      - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+      - NEXTCLOUD_MAINTENANCE_WINDOW_START=${NEXTCLOUD_MAINTENANCE_TIME}
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      authelia:
+        condition: service_healthy
+    volumes:
+      - ${NEXTCLOUD_DATA_PATH}/data:/var/www/html
+    networks:
+      - nextcloud-net
+      - redis-net
+
+  nextcloud-cron:
+      image: nextcloud-custom
+      container_name: nc-cron
+      restart: unless-stopped
+      volumes:
+        - ${NEXTCLOUD_DATA_PATH}/data:/var/www/html
+        - ${NEXTCLOUD_DATA_PATH}/cron.sh:/cron.sh
+      environment:
+        #Database
+        - MYSQL_USER=${NEXTCLOUD_MYSQL_USER}
+        - MYSQL_PASSWORD=${NEXTCLOUD_MYSQL_PASSWORD}
+        - MYSQL_DATABASE=nextcloud
+        - MYSQL_HOST=db
+        #Redis
+        - REDIS_HOST=redis
+        - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
+        - REDIS_PORT=6379
+      entrypoint: /cron.sh
+      user: "33:33"
+      depends_on:
+        db:
+          condition: service_healthy
+        nextcloud:
+          condition: service_started
+      networks:
+        - nextcloud-net
+        - redis-net
+      mem_limit: 256m
+      cpus: 1

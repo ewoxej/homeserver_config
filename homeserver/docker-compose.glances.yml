@@ -1,0 +1,26 @@
+services:
+  glances:
+    image: nicolargo/glances:latest
+    container_name: glances
+    restart: unless-stopped
+    pid: host
+    depends_on:
+      authelia:
+        condition: service_healthy
+    environment:
+      - GLANCES_OPT=-w
+      - DOCKER_HOST=tcp://docker-proxy:2375
+    volumes:
+      - /:/rootfs:ro
+    networks:
+      - glances-net
+    mem_limit: 512m
+    cpus: 1
+    security_opt:
+      - apparmor:docker-default
+      - label:type:container_t
+    read_only: true
+    cap_drop:
+      - ALL 
+    tmpfs:
+      - /tmp:rw,size=50m

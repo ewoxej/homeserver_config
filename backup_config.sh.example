@@ -1,0 +1,47 @@
+#!/bin/bash
+BACKUP_DIR="$HOME/backups"
+VOLUME_BACKUP_DIR="$HOME/volume_dumps"
+COMPOSE_FOLDER="$HOME/homeserver"
+DATE=$(date +"%Y-%m-%d_%H-%M-%S")
+
+LOCAL_PASSWORD="YOUR_SUDO_PASSWORD"
+ARCHIVE_NAME="backup_${DATE}.tar.gz"
+COMPACT_ARCHIVE_NAME="compact_backup_${DATE}.tar.gz"
+GPG_PASSWORD="PASSWORD_FOR_ARCHIVE_ENCRYPTION"
+
+EXCLUDES=(
+    "$BACKUP_DIR"
+    "*.log"
+    "*/node_modules"
+    "$HOME/.cache"
+    "$HOME/.megaCmd"
+    "$HOME/.rustup"
+    "$HOME/.cargo"
+    "$HOME/.vscode-server"
+)
+
+COMPACT_EXCLUDES=(
+    "$COMPOSE_FOLDER/storage/nextcloud"
+    "$HOME/volume_dumps"
+)
+
+EXCLUDE_LIST=""
+for e in "${EXCLUDES[@]}"; do
+    EXCLUDE_LIST+=" --exclude=$e"
+done
+
+COMPACT_EXCLUDE_LIST=$EXCLUDE_LIST
+for e in "${COMPACT_EXCLUDES[@]}"; do
+    COMPACT_EXCLUDE_LIST+=" --exclude=$e"
+done
+
+VOLUMES=(
+    "homeserver_postgres_data"
+    "homeserver_activepieces_storage"
+    "homeserver_joplin_db"
+)
+
+MEGA_EMAIL="MEGA_USERNAME"
+MEGA_PASS="MEGA_PASSWORD"
+
+MEGA_REMOTE_DIR="/Backups"

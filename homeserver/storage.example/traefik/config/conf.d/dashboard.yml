@@ -1,0 +1,9 @@
+http:
+  routers:
+    dashboard:
+      rule: Host(`traefik.example.com`)
+      entryPoints:
+        - websecure
+      service: api@internal
+      middlewares:
+        - authelia@file

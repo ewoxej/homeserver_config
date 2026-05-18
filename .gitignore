@@ -1,0 +1,14 @@
+.*
+!.gitignore
+!.env.example
+
+*.log
+
+homeserver/storage
+
+homeserver/dockerfiles/*
+!homeserver/dockerfiles/nextcloud/
+
+restore.sh
+backup_config.sh
+outdated

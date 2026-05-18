@@ -1,0 +1,15 @@
+services:
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy
+    environment:
+      CONTAINERS: 1
+      CONTAINERS_LIST: 1
+      EVENTS: 1
+      SYSTEM: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - proxy-net
+    restart: unless-stopped
+    expose:
+      - "2375"

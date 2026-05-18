@@ -1,0 +1,80 @@
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:15
+    container_name: activepieces-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: activepieces
+      POSTGRES_USER: ${ACTIVEPIECES_DB_USER}
+      POSTGRES_PASSWORD: ${ACTIVEPIECES_DB_PASS}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data:rw
+    networks:
+      - activepieces-net
+    mem_limit: 512m
+    cpus: 1
+
+  # ActivePieces application
+  activepieces:
+    image: activepieces/activepieces:latest
+    container_name: activepieces
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      # Database configuration
+      AP_DB_TYPE: POSTGRES
+      AP_POSTGRES_DATABASE: activepieces
+      AP_POSTGRES_HOST: postgres
+      AP_POSTGRES_PORT: 5432
+      AP_POSTGRES_USERNAME: ${ACTIVEPIECES_DB_USER}
+      AP_POSTGRES_PASSWORD: ${ACTIVEPIECES_DB_PASS}
+      
+      # Redis configuration
+      AP_REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/2
+      
+      # Application configuration
+      AP_FRONTEND_URL: https://${ACTIVEPIECES_URL}
+      AP_WEBHOOK_TIMEOUT_SECONDS: 30
+      AP_ENCRYPTION_KEY: ${ACTIVEPIECES_ENCRYPTION_KEY}
+      AP_JWT_SECRET: ${ACTIVEPIECES_JWP_SECRET}
+      
+      # Environment
+      AP_ENVIRONMENT: prod
+      AP_LOG_LEVEL: info
+      
+      # Features
+      AP_SIGN_UP_ENABLED: true
+      AP_TELEMETRY_ENABLED: false
+      
+      # Execution mode
+      AP_EXECUTION_MODE: UNSANDBOXED
+      
+      # File storage
+      AP_FILE_STORAGE_LOCATION: DB
+      
+    volumes:
+      - activepieces_storage:/app/storage:rw
+      - ./storage/activepieces/logs:/var/log/nginx:rw
+    networks:
+      - activepieces-net
+      - redis-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.activepieces.rule=Host(`${ACTIVEPIECES_URL}`)"
+      - "traefik.http.routers.activepieces.entrypoints=websecure"
+      - "traefik.http.routers.activepieces.tls.certresolver=myresolver"
+      - "traefik.http.services.activepieces.loadbalancer.server.port=80"
+      - "traefik.http.routers.activepieces-redirect.rule=Host(`${ACTIVEPIECES_URL}`)"
+      - "traefik.http.routers.activepieces-redirect.entrypoints=web"
+      - "traefik.http.routers.activepieces-redirect.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.routers.activepieces.middlewares=secured@file"
+    mem_limit: 1g
+    cpus: 1
+
+volumes:
+  postgres_data:
+  activepieces_storage:

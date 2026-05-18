@@ -1,0 +1,18 @@
+http:
+  routers:
+    glances:
+      rule: "Host(`dashboard.example.com`)"
+      entryPoints:
+        - websecure
+      service: glances
+      middlewares:
+        - authelia@file
+        - secured@file
+      tls:
+        certResolver: myresolver
+
+  services:
+    glances:
+      loadBalancer:
+        servers:
+          - url: "http://glances:61208"
