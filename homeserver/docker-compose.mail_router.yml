@@ -1,0 +1,20 @@
+services:
+  mail_router:
+    image: ghcr.io/ewoxej/gmail_router:latest
+    container_name: mail_router
+    volumes:
+      - ${MAIL_ROUTER_DATA_PATH}:/app/data
+    environment:
+      GMAIL_ROUTER_BASE_URL: ${MAIL_ROUTER_BASE_URL}
+      DATA_DIR: /app/data
+      AUTH_ENABLED: "true"
+      ROUTER_MODE: "decision"
+      MIGRATE_AS_USER: "ilya"
+      IP: 0.0.0.0
+      PORT: 8080
+      PROXY_AUTH_SECRET: ${VESSEL_PROXY_AUTH_SECRET}
+    restart: unless-stopped
+    networks:
+      - mailrouter-net
+    expose:
+      - "8080"

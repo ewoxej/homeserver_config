@@ -2,12 +2,13 @@ include:
   - docker-compose.traefik.yml
   - docker-compose.redis.yml
   - docker-compose.nextcloud.yml
- # - docker-compose.activepieces.yml
   - docker-compose.joplin.yml
   - docker-compose.vaultwarden.yml
   - docker-compose.glances.yml
   - docker-compose.authelia.yml
   - docker-compose.nginx.yml
   - docker-compose.proxy.yml
-  - docker-compose.gmail_router.yml
-  - docker-compose.rustdesk.yml
+  - docker-compose.mail_router.yml
+  - docker-compose.vessel.yml
+  - docker-compose.vessel_demo.yml
+  - docker-compose.immich.yml

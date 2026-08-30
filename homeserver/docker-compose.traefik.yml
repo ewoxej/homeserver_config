@@ -24,6 +24,9 @@ services:
       - authelia-net
       - homepage-net
       - proxy-net
+      - vessel-net
+      - immich-net
+      - mailrouter-net
     depends_on:
       authelia:
         condition: service_healthy
@@ -50,4 +53,10 @@ networks:
   homepage-net:
     driver: bridge
   proxy-net:
+    driver: bridge
+  vessel-net:
+    driver: bridge
+  immich-net:
+    driver: bridge
+  mailrouter-net:
     driver: bridge

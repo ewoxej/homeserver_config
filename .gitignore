@@ -12,3 +12,5 @@ homeserver/dockerfiles/*
 restore.sh
 backup_config.sh
 outdated
+actions-runner
+vessel-apks

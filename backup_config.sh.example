@@ -37,7 +37,6 @@ done
 
 VOLUMES=(
     "homeserver_postgres_data"
-    "homeserver_activepieces_storage"
     "homeserver_joplin_db"
 )
 

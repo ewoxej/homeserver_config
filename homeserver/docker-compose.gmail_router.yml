@@ -1,7 +1,0 @@
-services:
-  gmail_router:
-    image: gmail_router
-    container_name: gmail_router
-    volumes:
-      - ${GMAIL_ROUTER_DATA_PATH}:/root/.config/gmail_router
-    restart: unless-stopped

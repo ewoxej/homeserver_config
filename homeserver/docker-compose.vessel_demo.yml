@@ -1,0 +1,18 @@
+services:
+  vessel_demo:
+    image: ghcr.io/ewoxej/vessel:public
+    container_name: vessel_demo
+    restart: unless-stopped
+    volumes:
+      - ${VESSEL_DEMO_DATA_PATH}:/app/data
+    environment:
+      UPLOAD_DIR: /app/data
+      DATA_PATH: /app/data
+      AUTH_ENABLED: "true"
+      DEMO_TOKEN: ${VESSEL_DEMO_TOKEN}
+      IP: 0.0.0.0
+      PORT: "8080"
+    networks:
+      - vessel-net
+    expose:
+      - "8080"
