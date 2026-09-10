@@ -1,0 +1,18 @@
+container ghcr.io/ewoxej/vessel:main as vessel
+serve web as health:8080 through cloudflare-hsts, auth-flow, upload-limit-10g
+route_add priority:1
+serve api as health:8080 through cloudflare-hsts, upload-limit-10g
+route_add rule: '@ && HeaderRegexp(`Authorization`, `^Bearer `)'
+route_add priority:100
+limit to 1g, 1cpu
+env from app@vessel.env, ${PROXY_AUTH_SECRET@secrets@common}
+map ${VESSEL_DATA_PATH@pathes@common} as /app/data
+raw expose: ["8080"]
+
+container ghcr.io/ewoxej/vessel:main as vessel_demo
+serve as demo:8080 through cloudflare-hsts, upload-limit-10g
+route_add tls.options: vaultwarden-options
+limit to 1g, 1cpu
+env from demo@vessel.env
+map ${VESSEL_DEMO_DATA_PATH@pathes@common} as /app/data
+raw expose: ["8080"]

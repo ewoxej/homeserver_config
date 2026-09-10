@@ -1,7 +1,0 @@
-http:
-  middlewares:
-    authelia:
-      forwardauth:
-        address: http://authelia:9091/api/authz/forward-auth
-        trustForwardHeader: true
-        authResponseHeaders: Remote-User,Remote-Groups,Remote-Name,Remote-Email

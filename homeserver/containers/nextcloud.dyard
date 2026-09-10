@@ -1,0 +1,15 @@
+container mariadb:11.0 as nc-db
+limit to 1.2g, 1cpu
+map ${NEXTCLOUD_DATA_PATH@pathes@common}/database as /var/lib/mysql:rw
+env from db@nextcloud.env
+healthcheck with "healthcheck.sh --connect --innodb_initialized"
+healthcheck after 10s every 10s repeat 3 wait 5s
+network nextcloud-net
+
+container nextcloud:34.0.3 as nextcloud
+serve as cloud:80 through cloudflare-hsts, nextcloud-specific, upload-limit-10g
+limit to 4g, 4cpu
+map ${NEXTCLOUD_DATA_PATH@pathes@common}/data as /var/www/html
+env from app@nextcloud.env
+depends_on nc-db healthy, redis started, authelia healthy 
+network redis-net

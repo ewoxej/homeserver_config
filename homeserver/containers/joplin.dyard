@@ -1,0 +1,18 @@
+container postgres:15 as joplin-db
+limit to 1g, 2cpu
+env from db@joplin.env
+map joplin_db as /var/lib/postgresql/data
+network joplin-net
+
+container joplin/server:3.7.1 as joplin-app
+env from app@joplin.env
+network joplin-net
+limit to 1g, 2cpu
+depends_on joplin-db
+raw ports: ["${JOPLIN_IP@app@joplin}:${APP_PORT@app@joplin}:${APP_PORT@app@joplin}"]
+end
+
+volumes:
+  joplin_db:
+    external: true
+    name: homeserver_joplin_db

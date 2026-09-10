@@ -1,0 +1,6 @@
+container linuxserver/mstream:latest as mstream
+serve as mstream:3000 through cloudflare-hsts, upload-limit-10g
+limit to 1g, 2cpu
+map ${MSTREAM_DATA_PATH@pathes@common} as /config
+map /data/mstream as /music
+env from PUID=1000, PGID=1000, PORT=3000, IP=0.0.0.0, TZ=Europe/Budapest

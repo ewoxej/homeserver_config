@@ -1,0 +1,11 @@
+container nicolargo/glances:latest as glances
+serve as dash:61208 through cloudflare-secured-auth-gated
+limit to 1g, 2cpu
+depends_on authelia healthy
+depends_on docker-proxy started
+network proxy-net
+env from GLANCES_OPT=-w, ${DOCKER_HOST@traefik@common}
+raw tmpfs: ["/tmp:rw,size=50m"]
+raw security_opt: [apparmor:docker-default, label:type:container_t]
+raw read_only: true
+raw cap_drop: [ALL]

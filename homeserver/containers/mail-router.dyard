@@ -1,0 +1,11 @@
+container ghcr.io/ewoxej/gmail_router:latest as mail-router
+serve web as mailrouter:8080 through cloudflare-secured, auth-flow
+route_add web priority:1
+serve api as mailrouter:8080 through cloudflare-secured
+route_add api rule: '@ && PathPrefix(`/api/route`)'
+route_add api priority:100
+limit to 1g, 2cpu
+env from @mail-router.env, ${PROXY_AUTH_SECRET@secrets@common}
+map ${MAILROUTER_DATA_PATH@pathes@common} as /app/data
+map /etc/localtime as /etc/localtime:ro
+raw expose: ["8080"]

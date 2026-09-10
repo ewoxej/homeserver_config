@@ -1,0 +1,43 @@
+http.middlewares:
+    cloudflare-only.ipAllowList.sourceRange: ${CLOUDFLARE_IPS@network@common}
+
+    authelia.forwardauth:
+        address: http://authelia:9091/api/authz/forward-auth
+        trustForwardHeader: true
+        authResponseHeaders: Remote-User,Remote-Groups,Remote-Name,Remote-Email,X-Proxy-Auth
+
+###LIMITS
+    upload-limit-5m.buffering.maxRequestBodyBytes: 5000000
+    upload-limit-10g.buffering.maxRequestBodyBytes: 10000000000
+
+    ratelimit.ratelimit:
+      average: 50
+      burst: 200
+
+###HEADERS
+    nextcloud-headers.headers.customRequestHeaders:
+      X-Forwarded-Proto: "https"
+      X-Forwarded-Port: "443"
+      X-Forwarded-Host: "${NEXTCLOUD_URL@authelia@common}"
+
+    hsts-headers.headers:
+      stsSeconds: 15552000
+      stsIncludeSubdomains: true
+      stsPreload: true
+      forceSTSHeader: true
+
+    auth-headers.headers.customRequestHeaders:
+      X-Proxy-Auth: {{ env "PROXY_AUTH_SECRET" }}
+
+    nextcloud-caldav.redirectRegex:
+      regex: "^https://(.*)/.well-known/(card|cal)dav"
+      replacement: "https://${1}/remote.php/dav/"
+      permanent: true
+
+###CHAINS
+    secured.chain.middlewares: [upload-limit-5m, ratelimit, hsts-headers]
+    cloudflare-secured.chain.middlewares: [cloudflare-only, secured]
+    cloudflare-hsts.chain.middlewares: [cloudflare-only, hsts-headers]
+    cloudflare-secured-auth-gated.chain.middlewares: [cloudflare-secured, authelia]
+    nextcloud-specific.chain.middlewares: [nextcloud-headers, nextcloud-caldav]
+    auth-flow.chain.middlewares: [authelia, auth-headers]

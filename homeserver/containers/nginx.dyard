@@ -1,0 +1,10 @@
+container nginxinc/nginx-unprivileged:alpine as homepage
+serve as .:8080 through cloudflare-secured
+limit to 1g, 2cpu
+map ${NGINX_DATA_PATH@pathes@common}/site as /usr/share/nginx/html:ro
+map ${NGINX_DATA_PATH@pathes@common}/config as /etc/nginx/conf.d:ro
+raw user: "101:101"
+raw security_opt: [apparmor:docker-default, label:type:container_t]
+raw read_only: true
+raw cap_drop: [ALL]
+raw tmpfs: ["/tmp:rw,size=50m", "/var/cache/nginx:rw,size=50m", "/run"]

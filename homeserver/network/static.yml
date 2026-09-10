@@ -1,0 +1,44 @@
+entryPoints:
+  web:
+    address: ':80'
+    proxyProtocol.trustedIPs: ${GATEWAY_IP@network@common}
+    http.redirections:
+      entryPoint:
+        to: websecure
+        scheme: https
+  websecure:
+    address: ':443'
+    proxyProtocol.trustedIPs: ${GATEWAY_IP@network@common}
+    transport.respondingTimeouts:
+      readTimeout: 600s
+      writeTimeout: 600s
+    forwardedHeaders:
+      insecure: false
+      trustedIPs:
+        ${DOCKER_IPS@network@common}
+        ${CLOUDFLARE_IPS@network@common}
+    http.tls:
+      certresolver: myresolver
+      options: default
+      domains:
+        - main: ${DOMAIN}
+          sans: ['*.${DOMAIN}']
+
+accessLog: {}
+
+api:
+  insecure: false
+  dashboard: true
+
+certificatesResolvers.myresolver.acme:
+  email: ${EMAIL}
+  storage: ${CERT_RESOLVER_PATH@network@common}
+  dnsChallenge:
+    provider: cloudflare
+    resolvers: ${DNS_SERVER_IP@network@common}
+  # caServer: "https://acme-staging-v02.api.letsencrypt.org/directory"
+
+providers.docker.exposedByDefault: false
+providers.file.directory: conf.d
+
+#log.level: DEBUG

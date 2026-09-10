@@ -1,0 +1,6 @@
+container vaultwarden/server:latest as vaultwarden
+serve as warden:80 through secured
+route_add tls.options: vaultwarden-options
+limit to 1g, 1cpu
+env from warden@common.env
+map ${WARDEN_DATA_PATH@pathes@common}/data/ as /data/
